@@ -1,0 +1,63 @@
+.hero-section {
+  background-attachment: fixed;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: var(--text-light);
+}
+
+.aqi-display {
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 1rem 1.5rem;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0.5rem;
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 3rem;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+=======
+/* Hero Section */
+.hero-section {
+  background-attachment: fixed;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: var(--text-light);
+}
+
+.aqi-display {
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 1rem 1.5rem;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0.5rem;
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 3rem;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+>>>>>>> REPLACE
+
+ SEARCH
+}
+}
+>>>>>>> REPLACE
+.hero-section > .container > .d-flex {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}

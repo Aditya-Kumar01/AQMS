@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirVista - Air Quality Monitoring</title>
+    
+    <!-- External Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- AI Generated Image (Replace with your actual image URL) -->
+    <style>
+        .hero-section {
+            background: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7)), 
+                        url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--text-dark);
+        }
+        .hero-section h1, .hero-section p {
+            color: var(--text-dark);
+            text-shadow: none;
+        }
+        .aqi-display {
+            background: #ffffffcc;
+            border-radius: 12px;
+            padding: 8px 15px;
+            min-width: 70px;
+            max-width: 120px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 8px;
+        }
+        .aqi-display:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .aqi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2c3e50;
+            line-height: 1.2;
+        }
+        .aqi-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #34495e;
+            margin-top: 4px;
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Section 1: Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-leaf"></i> AQMS
+        </a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="#live-data">Live Data</a></li>
+                <li class="nav-item"><a class="nav-link" href="#map">Map</a></li>
+                <li class="nav-item"><a class="nav-link" href="#health">Health</a></li>
+                <li class="nav-item"><a class="nav-link" href="#forecast">Forecast</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Section 2: Hero -->
+<section class="hero-section text-white py-5">
+    <div class="container text-center py-5">
+        <h1 class="display-4 mb-4">Real-Time Air Quality Index</h1>
+        <div class="d-flex justify-content-center gap-4 mt-4">
+            <div class="aqi-display">
+                <div class="aqi-value">127</div>
+                <div class="aqi-label">MODERATE</div>
+                <div class="text-center mt-1 fw-semibold">Jamsedpur</div>
+            </div>
+            <div class="aqi-display">
+                <div class="aqi-value">135</div>
+                <div class="aqi-label">UNHEALTHY</div>
+                <div class="text-center mt-1 fw-semibold">Bokaro</div>
+            </div>
+            <div class="aqi-display">
+                <div class="aqi-value">110</div>
+                <div class="aqi-label">MODERATE</div>
+                <div class="text-center mt-1 fw-semibold">Ranchi</div>
+            </div>
+        </div>
+        <div id="location-display" class="text-center mt-2 fs-5 fw-semibold text-secondary">
+            Location: Jamsedpur - Unhealthy
+        </div>
+        <div id="weather-hero" class="text-center mt-2 fs-6 fw-normal text-primary">
+            Weather: Loading...
+        </div>
+        <p class="lead mt-3">Current PM2.5 concentration in your area</p>
+    </div>
+    </section>
+
+<!-- New Section: Weather Information -->
+<section id="weather-info" class="py-5 text-white" style="background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80') no-repeat center center; background-size: cover;">
+    <div class="container">
+        <h2 class="text-center mb-5">Weather Report</h2>
+        <div class="d-flex justify-content-center gap-4">
+            <div class="weather-box p-4 bg-dark bg-opacity-75 rounded text-center" style="min-width: 150px;">
+                <i class="fas fa-sun fa-3x mb-3"></i>
+                <h5>Jamsedpur</h5>
+                <p>Sunny with mild temperatures</p>
+            </div>
+            <div class="weather-box p-4 bg-dark bg-opacity-75 rounded text-center" style="min-width: 150px;">
+                <i class="fas fa-cloud fa-3x mb-3"></i>
+                <h5>Cloudy</h5>
+                <p>Overcast skies with mild temperatures</p>
+            </div>
+            <div class="weather-box p-4 bg-dark bg-opacity-75 rounded text-center" style="min-width: 150px;">
+                <i class="fas fa-cloud-rain fa-3x mb-3"></i>
+                <h5>Raining</h5>
+                <p>Light showers expected throughout the day</p>
+            </div>
+            <div class="weather-box p-4 bg-dark bg-opacity-75 rounded text-center" style="min-width: 150px;">
+                <i class="fas fa-cloud-sun fa-3x mb-3"></i>
+                <h5>Prediction</h5>
+                <p>Clear skies with rising temperatures tomorrow</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 3: Live Data Cards -->
+<section id="live-data" class="py-5 bg-light position-relative">
+    <div class="container">
+        <h2 class="text-center mb-5">Pollutant Levels</h2>
+        <div class="row g-4" id="pollutant-cards">
+            <!-- Dynamic cards will be inserted here -->
+        </div>
+        <img src="main.jpg" alt="Main pollution image" class="position-absolute bottom-0 end-0 m-3 rounded shadow" style="width: 200px; height: 200px; object-fit: cover; opacity: 0.85;">
+    </div>
+</section>
+
+<!-- Section 4: Interactive Map -->
+<section id="map" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Global Air Quality Map</h2>
+        <div id="map-container" style="height: 500px; border-radius: 15px;"></div>
+    </div>
+</section>
+
+<!-- Section 2.1: AI Query Section -->
+<section id="ai-query" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-4">Ask AI About Air Quality</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form id="ai-form" class="d-flex mb-3">
+                    <input type="text" id="ai-input" class="form-control me-2" placeholder="Type your air quality question here..." aria-label="AI Query" required>
+                    <button type="submit" class="btn btn-primary">Ask</button>
+                </form>
+                <div id="ai-response" class="p-3 border rounded bg-white" style="min-height: 100px;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 5: Health Recommendations -->
+<section id="health" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Health Advice</h2>
+        <div class="row g-4" id="health-tips">
+            <!-- Health tips will be populated by JS -->
+        </div>
+    </div>
+</section>
+
+<!-- Section 6: Forecast & News -->
+<section id="forecast" class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h3>3-Day Forecast</h3>
+                <div class="chart-container">
+                    <canvas id="forecast-chart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h3>Latest Updates</h3>
+                <div id="weather-forecast" class="mb-3 fs-6 fw-normal text-primary text-center">
+                    Weather: Loading...
+                </div>
+                <div class="news-feed" id="news-feed">
+                    <!-- News items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Section: Air Quality FAQs -->
+<section id="air-quality-faqs" class="py-5 bg-light text-dark">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Air Quality FAQs</h2>
+        <div class="accordion mx-auto shadow-sm rounded" id="faqAccordion" style="max-width: 700px;">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faq1-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="false" aria-controls="faq1">
+                        What is Air Quality Index (AQI)?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse" aria-labelledby="faq1-header" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        AQI is a measure used to communicate how polluted the air currently is or how polluted it is forecast to become.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faq2-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                        How does air pollution affect health?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" aria-labelledby="faq2-header" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Exposure to air pollution can cause respiratory issues, cardiovascular diseases, and worsen existing health conditions.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="faq3-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                        How can I protect myself from poor air quality?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" aria-labelledby="faq3-header" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Limit outdoor activities during high pollution days, use air purifiers indoors, and wear masks if necessary.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Section: Community Initiatives -->
+<section id="community-initiatives" class="py-5 bg-light text-dark">
+    <div class="container">
+        <h2 class="text-center mb-4">Community Initiatives</h2>
+        <p class="mx-auto" style="max-width: 700px;">
+            Join local and global efforts to improve air quality through tree planting, clean energy adoption, and pollution awareness campaigns.
+        </p>
+        <ul class="list-group list-group-flush mx-auto" style="max-width: 700px;">
+            <li class="list-group-item">Participate in neighborhood clean-up drives.</li>
+            <li class="list-group-item">Support policies promoting renewable energy.</li>
+            <li class="list-group-item">Educate others about air pollution and health.</li>
+        </ul>
+    </div>
+</section>
+
+<!-- New Section: User Feedback -->
+<section id="user-feedback" class="py-5 bg-secondary text-white">
+    <div class="container">
+        <h2 class="text-center mb-4">User Feedback</h2>
+        <form class="mx-auto" style="max-width: 600px;">
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" placeholder="Your name">
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="email" placeholder="name@example.com">
+            </div>
+            <div class="mb-3">
+                <label for="feedback" class="form-label">Feedback</label>
+                <textarea class="form-control" id="feedback" rows="4" placeholder="Your comments or suggestions"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <p>&copy; 2025 <i class="fas fa-leaf"></i> AQMS | Data updates every 5 minutes</p>
+        <div class="social-links">
+            <a href="#" class="text-white mx-2"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="text-white mx-2"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="text-white mx-2"><i class="fab fa-instagram"></i></a>
+        </div>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</script>
+<script src="script.js"></script>
+<script src="feedback_submit.js"></script>
+</body>
+</html>
